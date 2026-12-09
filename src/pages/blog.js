@@ -1,52 +1,56 @@
 import React, { useMemo } from 'react'
-import { graphql, Link } from 'gatsby'
+import { Link, graphql } from 'gatsby'
 import Helmet from 'react-helmet'
 
+import { Hero } from '../components/Hero'
 import { Layout } from '../components/Layout'
 import { Search } from '../components/Search'
 import { SEO } from '../components/SEO'
+import { PageLayout } from '../components/PageLayout'
 import { getSimplifiedPosts } from '../utils/helpers'
+import blog from '../assets/nav-blog.png'
 import config from '../utils/config'
 
-export default function BlogIndex({ data }) {
-  const posts = data.allMarkdownRemark.edges
-  const simplifiedPosts = useMemo(() => getSimplifiedPosts(posts), [posts])
+export default function Blog({ data }) {
+  const posts = data.posts.edges
+  const simplifiedPosts = useMemo(
+    () => getSimplifiedPosts(posts, { thumbnails: true }),
+    [posts]
+  )
+  const title = 'Blog'
+  const description = 'Notes on shipping software, and on the things I have built.'
+
+  const heroDescription = (
+    <div>
+      {`${description} `}
+      <Link to="/shelves">Browse the shelves</Link>.
+    </div>
+  )
 
   return (
-    <Layout>
-      <Helmet title={`Articles | ${config.siteTitle}`} />
-      <SEO
-        customDescription="Tutorials, technical articles, snippets, reference materials, and all
-              development-related resources I've written."
-      />
+    <>
+      <Helmet title={`${title} | ${config.siteTitle}`} />
+      <SEO customTitle={title} customDescription={description} />
+      <PageLayout>
+        <Hero
+          title={title}
+          description={heroDescription}
+          hasSearch
+          icon={blog}
+        />
 
-      <article className="blog-page">
-        <header>
-          <div className="container">
-            <h1>Articles</h1>
-            <p className="description">
-              Tutorials, technical articles, snippets, reference materials, and
-              all development-related resources I've written. See{' '}
-              <Link to="/notes">Notes</Link> for everything else.
-            </p>
-          </div>
-        </header>
-
-        <section>
-          <div className="container">
-            <Search data={simplifiedPosts} showYears />
-          </div>
-        </section>
-      </article>
-    </Layout>
+        <Search data={simplifiedPosts} section="blog" detailed />
+      </PageLayout>
+    </>
   )
 }
 
+Blog.Layout = Layout
 
-export const pageQuery = graphql`
+export const articlesQuery = graphql`
   query BlogQuery {
-    allMarkdownRemark(
-      sort: { fields: [frontmatter___date], order: DESC }
+    posts: allMarkdownRemark(
+      sort: { frontmatter: { date: DESC } }
       filter: { frontmatter: { template: { eq: "post" } } }
     ) {
       edges {
@@ -59,7 +63,10 @@ export const pageQuery = graphql`
             date(formatString: "MMMM DD, YYYY")
             title
             tags
-            categories
+            description
+            thumbnail {
+              publicURL
+            }
           }
         }
       }

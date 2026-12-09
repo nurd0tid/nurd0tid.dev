@@ -1,85 +1,94 @@
 import React, { useState, useEffect } from 'react'
-import { useLocation } from '@reach/router'
 import Helmet from 'react-helmet'
 
 import favicon from '../assets/nav-floppy.png'
-import { Sidebar } from './Sidebar'
 import { Navigation } from './Navigation'
 import { Footer } from './Footer'
+import { Sidebar } from './Sidebar'
+import config from '../utils/config'
 
-import '../style.css'
-import '../new-moon.css'
-import '../light-theme.css'
-import '../sepia-theme.css'
+import '../styles/style.css'
+import '../styles/new-moon.css'
 
-function setDarkTheme(setTheme) {
-  localStorage.setItem('theme', 'dark')
-  setTheme('dark')
-  document.body.style.backgroundColor = '#282c34'
-}
-
-function setLightTheme(setTheme) {
-  localStorage.setItem('theme', 'light')
-  setTheme('light')
-  document.body.style.backgroundColor = 'white'
-}
-
-function setSepiaTheme(setTheme) {
-  localStorage.setItem('theme', 'sepia')
-  setTheme('sepia')
-  document.body.style.backgroundColor = '#f1e2c0'
-}
-
-function getMainClass(theme, collapsed) {
-  let classString = theme
-
-  if (collapsed) {
-    classString += ' collapsed'
-  }
-
-  return classString
-}
-
-export const Layout = ({ children }) => {
-  const location = useLocation()
+export const Layout = ({ data, location, children }) => {
   const [theme, setTheme] = useState('dark')
-  const [collapsed, setCollapsed] = useState(true)
-  const slug = location.pathname
+  const [currentColor, setCurrentColor] = useState('var(--theme-pink)')
+  const isNote =
+    data?.markdownRemark?.frontmatter?.categories?.includes('Personal')
 
-  const onUpdateTheme = (theme) => {
-    if (theme === 'dark') {
-      setSepiaTheme(setTheme)
-    } else if (theme === 'light') {
-      setDarkTheme(setTheme)
-    } else if (theme === 'sepia') {
-      setLightTheme(setTheme)
+  const handleUpdateTheme = (newTheme) => {
+    const html = document.documentElement
+    window.localStorage.setItem('theme', newTheme)
+    document.documentElement.style.setProperty('color-scheme', newTheme)
+
+    if (newTheme === 'light') {
+      html.classList.add('is-light')
+      html.classList.remove('is-dark')
     }
+
+    if (newTheme === 'dark') {
+      html.classList.add('is-dark')
+      html.classList.remove('is-light')
+    }
+
+    setTheme(newTheme)
+    window.dispatchEvent(
+      new CustomEvent('themechange', { detail: { theme: newTheme } })
+    )
   }
 
   useEffect(() => {
-    const savedTheme = localStorage.getItem('theme')
+    const html = document.documentElement
+    const savedTheme = window.localStorage.getItem('theme')
 
-    if (savedTheme === 'dark' || !savedTheme) setDarkTheme(setTheme)
-    if (savedTheme === 'sepia') setSepiaTheme(setTheme)
-    if (savedTheme === 'light') setLightTheme(setTheme)
+    if (savedTheme) {
+      setTheme(savedTheme)
+      document.documentElement.style.setProperty('color-scheme', savedTheme)
+
+      if (savedTheme === 'light') {
+        html.classList.add('is-light')
+        html.classList.remove('is-dark')
+      }
+
+      if (savedTheme === 'dark') {
+        html.classList.add('is-dark')
+        html.classList.remove('is-light')
+      }
+    }
   }, [])
 
   return (
-    <>
-      <Helmet>
+    <div>
+      <Helmet htmlAttributes={{ lang: 'en' }}>
         <link rel="shortcut icon" type="image/png" href={favicon} />
+        {location?.pathname && (
+          <link
+            rel="canonical"
+            href={`${config.siteUrl}${location.pathname}`}
+          />
+        )}
       </Helmet>
 
-      <div className={getMainClass(theme, collapsed, slug)}>
-        <Sidebar setCollapsed={setCollapsed} />
+      <div id="layout" className="layout">
         <Navigation
-          setCollapsed={setCollapsed}
-          onUpdateTheme={() => onUpdateTheme(theme)}
+          handleUpdateTheme={handleUpdateTheme}
           theme={theme}
+          currentColor={currentColor}
+          setCurrentColor={setCurrentColor}
         />
-        <main>{children}</main>
-        <Footer />
+        <Sidebar
+          handleUpdateTheme={handleUpdateTheme}
+          theme={theme}
+          currentColor={currentColor}
+          setCurrentColor={setCurrentColor}
+        />
+        <div className="main-wrapper">
+          <div className={`main-container ${isNote ? 'is-note' : ''}`}>
+            {children}
+          </div>
+          <Footer />
+        </div>
       </div>
-    </>
+    </div>
   )
 }

@@ -1,39 +1,33 @@
 module.exports = {
   siteMetadata: {
     title: 'Muhamad Nur',
-    author: {
-      name: 'Muhamad Nur',
-    },
-    pathPrefix: '/',
+    author: { name: 'Muhamad Nur' },
     siteUrl: 'https://nurd0tid.netlify.app',
     description:
-      'Software engineer and open-source creator. This is my digital garden.',
-    feedUrl: 'https://nurd0tid.netlify.app/rss.xml',
-    logo: 'https://nurd0tid.netlify.app/logo.png',
+      'Full-stack developer and director. This is my digital garden.',
   },
   plugins: [
-    // ===================================================================================
-    // Meta
-    // ===================================================================================
-
     'gatsby-plugin-react-helmet',
     'gatsby-plugin-netlify',
+    {
+      resolve: 'gatsby-plugin-sitemap',
+      options: { output: '/' },
+    },
     {
       resolve: 'gatsby-plugin-manifest',
       options: {
         name: 'Muhamad Nur',
-        short_name: 'Muhamad Nur',
+        short_name: 'nurd0tid',
         description:
-          'Software engineer and open source creator. This is my digital garden.',
+          'Full-stack developer and director. This is my digital garden.',
         start_url: '/',
         background_color: 'white',
-        theme_color: '#6b76f3',
         display: 'minimal-ui',
-        icon: `static/logo.png`,
+        icon: 'static/logo.png',
       },
     },
     {
-      resolve: `gatsby-plugin-feed`,
+      resolve: 'gatsby-plugin-feed',
       options: {
         query: `
           {
@@ -50,14 +44,23 @@ module.exports = {
         feeds: [
           {
             serialize: ({ query: { site, allMarkdownRemark } }) => {
+              const siteUrl = site.siteMetadata.siteUrl
+
               return allMarkdownRemark.edges.map((edge) => {
+                const html = edge.node.html.replace(
+                  /(href|src)="\//g,
+                  `$1="${siteUrl}/`
+                )
+
                 return Object.assign({}, edge.node.frontmatter, {
-                  description: edge.node.excerpt,
+                  description:
+                    edge.node.frontmatter.description || edge.node.excerpt,
                   date: edge.node.frontmatter.date,
-                  url: site.siteMetadata.siteUrl + edge.node.fields.slug,
-                  guid: site.siteMetadata.siteUrl + edge.node.fields.slug,
+                  url: siteUrl + edge.node.fields.slug,
+                  guid: siteUrl + edge.node.fields.slug,
+                  categories: edge.node.frontmatter.tags,
                   custom_elements: [
-                    { 'content:encoded': edge.node.html },
+                    { 'content:encoded': html },
                     { author: 'mnur29054@gmail.com' },
                   ],
                 })
@@ -66,21 +69,21 @@ module.exports = {
             query: `
               {
                 allMarkdownRemark(
-                  limit: 30,
-                  sort: { order: DESC, fields: [frontmatter___date] },
+                  limit: 30
+                  sort: { frontmatter: { date: DESC } }
                   filter: { frontmatter: { template: { eq: "post" } } }
                 ) {
                   edges {
                     node {
                       excerpt
                       html
-                      fields { 
-                        slug 
-                      }
+                      fields { slug }
                       frontmatter {
                         title
                         date
                         template
+                        description
+                        tags
                       }
                     }
                   }
@@ -93,32 +96,21 @@ module.exports = {
         ],
       },
     },
-
-    // ===================================================================================
-    // Images and static
-    // ===================================================================================
-
-    'gatsby-plugin-sharp',
+    'gatsby-plugin-postcss',
+    {
+      resolve: 'gatsby-plugin-sharp',
+      options: {
+        defaults: {
+          backgroundColor: 'transparent',
+        },
+      },
+    },
     'gatsby-transformer-sharp',
     {
       resolve: 'gatsby-source-filesystem',
       options: {
         name: 'posts',
-        path: `${__dirname}/content/posts/`,
-      },
-    },
-    {
-      resolve: 'gatsby-source-filesystem',
-      options: {
-        name: 'thumbnail',
-        path: `${__dirname}/content/thumbnails/`,
-      },
-    },
-    {
-      resolve: 'gatsby-source-filesystem',
-      options: {
-        name: 'images',
-        path: `${__dirname}/content/images/`,
+        path: `${__dirname}/content/`,
       },
     },
     {
@@ -128,24 +120,19 @@ module.exports = {
         path: `${__dirname}/static/`,
       },
     },
-
-    // ===================================================================================
-    // Markdown
-    // ===================================================================================
-
+    'gatsby-plugin-image',
     {
       resolve: 'gatsby-transformer-remark',
       options: {
         plugins: [
-          'gatsby-remark-autolink-headers',
           {
             resolve: 'gatsby-remark-images',
             options: {
-              maxWidth: 800,
-              // linkImagesToOriginal: false,
               backgroundColor: 'transparent',
+              maxWidth: 1200,
             },
           },
+          'gatsby-remark-autolink-headers',
           {
             resolve: 'gatsby-remark-prismjs',
             options: {
@@ -154,21 +141,11 @@ module.exports = {
               aliases: {},
               showLineNumbers: false,
               noInlineHighlight: false,
-              prompt: {
-                user: 'root',
-                host: 'localhost',
-                global: true,
-              },
             },
           },
         ],
       },
     },
-
-    // ===================================================================================
-    // Search
-    // ===================================================================================
-
     {
       resolve: 'gatsby-plugin-local-search',
       options: {
@@ -189,6 +166,7 @@ module.exports = {
                   tags
                   slug
                   date(formatString: "MMMM DD, YYYY")
+                  thumbnail { publicURL }
                 }
                 rawMarkdownBody
               }
@@ -197,7 +175,7 @@ module.exports = {
         `,
         ref: 'id',
         index: ['title', 'tags'],
-        store: ['id', 'slug', 'title', 'tags', 'date'],
+        store: ['id', 'slug', 'title', 'tags', 'date', 'thumbnail'],
         normalizer: ({ data }) =>
           data.allMarkdownRemark.nodes.map((node) => ({
             id: node.id,
@@ -205,8 +183,8 @@ module.exports = {
             title: node.frontmatter.title,
             body: node.rawMarkdownBody,
             tags: node.frontmatter.tags,
-            categories: node.frontmatter.categories,
             date: node.frontmatter.date,
+            thumbnail: node.frontmatter.thumbnail?.publicURL,
           })),
       },
     },

@@ -1,18 +1,31 @@
 const path = require('path')
 
+// Helpers
+function slugify(str) {
+  return (
+    str &&
+    str
+      .match(
+        /[A-Z]{2,}(?=[A-Z][a-z]+[0-9]*|\b)|[A-Z]?[a-z]+[0-9]*|[A-Z]|[0-9]+/g
+      )
+      .map((x) => x.toLowerCase())
+      .join('-')
+  )
+}
+
 const createPages = async ({ graphql, actions }) => {
   const { createPage } = actions
 
   const blogPage = path.resolve('./src/templates/post.js')
-  const notePage = path.resolve('./src/templates/note.js')
   const pagePage = path.resolve('./src/templates/page.js')
-  const tagPage = path.resolve('./src/templates/tag.js')
+  const tagPage = path.resolve('./src/templates/topic.js')
   const categoryPage = path.resolve('./src/templates/category.js')
+  const seriesPage = path.resolve('./src/templates/series.js')
 
   const result = await graphql(
     `
       {
-        allMarkdownRemark(sort: { fields: [frontmatter___date], order: DESC }) {
+        allMarkdownRemark(sort: { frontmatter: { date: DESC } }) {
           edges {
             node {
               id
@@ -21,6 +34,7 @@ const createPages = async ({ graphql, actions }) => {
                 tags
                 categories
                 template
+                series
               }
               fields {
                 slug
@@ -39,9 +53,9 @@ const createPages = async ({ graphql, actions }) => {
   const all = result.data.allMarkdownRemark.edges
   const posts = all.filter((post) => post.node.frontmatter.template === 'post')
   const pages = all.filter((post) => post.node.frontmatter.template === 'page')
-  const notes = all.filter((post) => post.node.frontmatter.template === 'note')
   const tagSet = new Set()
   const categorySet = new Set()
+  const seriesSet = new Set()
 
   // =====================================================================================
   // Posts
@@ -61,6 +75,10 @@ const createPages = async ({ graphql, actions }) => {
       post.node.frontmatter.categories.forEach((category) => {
         categorySet.add(category)
       })
+    }
+
+    if (post.node.frontmatter.series) {
+      seriesSet.add(post.node.frontmatter.series)
     }
 
     createPage({
@@ -84,20 +102,7 @@ const createPages = async ({ graphql, actions }) => {
       component: pagePage,
       context: {
         slug: page.node.fields.slug,
-      },
-    })
-  })
-
-  // =====================================================================================
-  // Notes
-  // =====================================================================================
-
-  notes.forEach((note) => {
-    createPage({
-      path: `/notes/${slugify(note.node.fields.slug)}`,
-      component: notePage,
-      context: {
-        slug: note.node.fields.slug,
+        thumbnail: page.node.frontmatter.thumbnail,
       },
     })
   })
@@ -109,7 +114,7 @@ const createPages = async ({ graphql, actions }) => {
   const tagList = Array.from(tagSet)
   tagList.forEach((tag) => {
     createPage({
-      path: `/tags/${slugify(tag)}/`,
+      path: `/topics/${slugify(tag)}/`,
       component: tagPage,
       context: {
         tag,
@@ -128,6 +133,23 @@ const createPages = async ({ graphql, actions }) => {
       component: categoryPage,
       context: {
         category,
+      },
+    })
+  })
+
+  // =====================================================================================
+  // Series
+  // =====================================================================================
+
+  const seriesList = Array.from(seriesSet)
+  seriesList.forEach((series) => {
+    createPage({
+      // Lowercase first: slugify splits camelCase, so "JavaScript" would
+      // otherwise become "java-script"
+      path: `/series/${slugify(series.toLowerCase())}/`,
+      component: seriesPage,
+      context: {
+        series,
       },
     })
   })
@@ -159,18 +181,19 @@ const createNode = ({ node, actions, getNode }) => {
   }
 }
 
+// Declare optional frontmatter fields so queries stay valid even when no
+// content file currently sets them
+exports.createSchemaCustomization = ({ actions }) => {
+  actions.createTypes(`
+    type MarkdownRemarkFrontmatter {
+      htmlTitle: String
+      format: String
+      dated: Boolean
+      series: String
+      updated: Date @dateformat
+    }
+  `)
+}
+
 exports.createPages = createPages
 exports.onCreateNode = createNode
-
-// Helpers
-function slugify(str) {
-  return (
-    str &&
-    str
-      .match(
-        /[A-Z]{2,}(?=[A-Z][a-z]+[0-9]*|\b)|[A-Z]?[a-z]+[0-9]*|[A-Z]|[0-9]+/g
-      )
-      .map((x) => x.toLowerCase())
-      .join('-')
-  )
-}

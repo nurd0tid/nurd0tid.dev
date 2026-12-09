@@ -1,93 +1,139 @@
-import React, { useEffect } from 'react'
+import React from 'react'
 import { Link, graphql } from 'gatsby'
-import Img from 'gatsby-image'
 import Helmet from 'react-helmet'
+import { GatsbyImage } from 'gatsby-plugin-image'
 
 import { Layout } from '../components/Layout'
 import { SEO } from '../components/SEO'
-// import { Comments } from '../components/Comments'
+import { PostLayout } from '../components/PostLayout'
+import { AuthorCard } from '../components/AuthorCard'
+import { Hero } from '../components/Hero'
 import config from '../utils/config'
-import { slugify, appendComments } from '../utils/helpers'
+import { slugify } from '../utils/helpers'
 
-export default function PostTemplate({ data }) {
+export default function PostTemplate({ data, pageContext }) {
   const post = data.markdownRemark
-  const { tags, title, date, thumbnail } = post.frontmatter
-  // const commentBox = React.createRef()
-
-  // useEffect(() => {
-  //   appendComments(commentBox)
-  // }, [commentBox])
+  const { previous, next } = pageContext
+  const { title, date, dateISO, thumbnail, tags, dated } = post.frontmatter
+  const isNote = post.frontmatter.categories?.includes('Personal')
 
   return (
-    <Layout>
+    <>
       <Helmet title={`${post.frontmatter.title} | ${config.siteTitle}`} />
       <SEO postPath={post.fields.slug} postNode={post} postSEO />
 
-      <article>
-        <header>
-          <div className="container">
-            <div className="post-details">
-              {thumbnail && (
-                <div>
-                  <Img
-                    fixed={thumbnail.childImageSharp?.fixed}
-                    className="post-image"
-                  />
-                </div>
-              )}
-              Written by <Link to="/me">nurd0tid</Link> on{' '}
-              <time>{date}</time>
+      <PostLayout post={post} isNote={isNote}>
+        {thumbnail && (
+          <GatsbyImage
+            image={thumbnail?.childImageSharp?.gatsbyImageData}
+            className="main-article-thumbnail"
+            alt={title}
+          />
+        )}
+        <Hero
+          title={title}
+          type="post"
+          date={
+            <div className="small">
+              <time dateTime={dateISO}>{date}</time>
             </div>
-            <h1>{title}</h1>
-            <div className="post-meta">
-              {tags && (
-                <div className="tags">
-                  {tags.map((tag) => (
-                    <Link
-                      key={tag}
-                      to={`/tags/${slugify(tag)}`}
-                      className={`tag-${tag}`}
-                    >
-                      {tag}
-                    </Link>
-                  ))}
-                </div>
-              )}
+          }
+        >
+          {tags && (
+            <div className="tags">
+              {tags.map((tag) => {
+                return (
+                  <Link
+                    key={tag}
+                    to={`/topics/${slugify(tag)}`}
+                    className="tag"
+                    activeClassName="active"
+                  >
+                    {tag}
+                  </Link>
+                )
+              })}
             </div>
-          </div>
-        </header>
+          )}
+        </Hero>
+
+        {dated && (
+          <blockquote className="dated-banner">
+            <b>This post has been archived</b>. It was written in{' '}
+            {dateISO.slice(0, 4)}, and the tools and concepts it covers belong
+            to an earlier era of the web.
+          </blockquote>
+        )}
 
         <div
+          className="main-article"
           id={post.fields.slug}
-          className="container post-content"
-          dangerouslySetInnerHTML={{ __html: post.html }}
+          dangerouslySetInnerHTML={{
+            __html: `<div class="introduction" id="introduction"></div>${post.html}`,
+          }}
         />
-      </article>
-
-      {/* <section id="comments" className="comments container">
-        <h3>Comments</h3>
-        <Comments commentBox={commentBox} />
-      </section> */}
-    </Layout>
+        {(previous || next) && (
+          <nav className="post-navigation" aria-label="More posts">
+            {previous && (
+              <Link
+                to={previous.fields.slug}
+                rel="prev"
+                className="post-navigation-link"
+              >
+                <span className="small">&larr; Older post</span>
+                {previous.frontmatter.title}
+              </Link>
+            )}
+            {next && (
+              <Link
+                to={next.fields.slug}
+                rel="next"
+                className="post-navigation-link post-navigation-next"
+              >
+                <span className="small">Newer post &rarr;</span>
+                {next.frontmatter.title}
+              </Link>
+            )}
+          </nav>
+        )}
+        <AuthorCard />
+      </PostLayout>
+    </>
   )
 }
+
+PostTemplate.Layout = Layout
 
 export const pageQuery = graphql`
   query BlogPostBySlug($slug: String!) {
     markdownRemark(fields: { slug: { eq: $slug } }) {
       html
       excerpt
+      tableOfContents(maxDepth: 3)
       fields {
         slug
       }
       frontmatter {
         title
         date(formatString: "MMMM DD, YYYY")
+        dateISO: date(formatString: "YYYY-MM-DD")
+        updatedISO: updated(formatString: "YYYY-MM-DD")
         tags
+        categories
+        description
+        comments_off
+        dated
         thumbnail {
           childImageSharp {
-            fixed(width: 150, height: 150) {
-              ...GatsbyImageSharpFixed
+            gatsbyImageData(width: 1200, layout: CONSTRAINED)
+          }
+        }
+        socialImage: thumbnail {
+          childImageSharp {
+            original {
+              src
+              width
+              height
             }
           }
         }

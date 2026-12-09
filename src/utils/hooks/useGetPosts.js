@@ -4,7 +4,7 @@ export const useGetPosts = () => {
   const data = useStaticQuery(graphql`
     query StaticQuery {
       allMarkdownRemark(
-        sort: { fields: [frontmatter___date], order: DESC }
+        sort: { frontmatter: { date: DESC } }
         filter: { frontmatter: { template: { eq: "post" } } }
       ) {
         edges {

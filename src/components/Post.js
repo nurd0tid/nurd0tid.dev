@@ -1,72 +1,95 @@
-import React from 'react'
+import React, { useMemo } from 'react'
 import { Link } from 'gatsby'
-import Img from 'gatsby-image'
 
-export const Post = ({ node, query, prefix, hideDate, yearOnly }) => {
-  const date = new Date(node.date)
-  const oneMonthAgo = new Date()
-  oneMonthAgo.setMonth(oneMonthAgo.getMonth() - 1)
-  let isNew = false
+import { isNewPost, getFormattedDate } from '../utils/helpers'
 
-  if (date > oneMonthAgo) {
-    isNew = true
+const highlightMatch = (text, query) => {
+  if (!query) {
+    return text
   }
 
+  const re = new RegExp(query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i')
+  const highlightStart = text.search(re)
+
+  if (highlightStart === -1) {
+    return text
+  }
+
+  const highlightEnd = highlightStart + query.length
+
+  return (
+    <>
+      {text.slice(0, highlightStart)}
+      <strong className="searched">
+        {text.slice(highlightStart, highlightEnd)}
+      </strong>
+      {text.slice(highlightEnd)}
+    </>
+  )
+}
+
+export const Post = ({ node, prefix, includeYear, query, detailed, number }) => {
   let formattedDate
-  let formattedYear
-  if (node.date) {
-    const dateArr = node.date.split(' ')
-    const year = dateArr.pop()
 
-    dateArr[0] = dateArr[0].slice(0, 3)
-    formattedDate = dateArr.join(' ').slice(0, -1)
-    formattedYear = year
+  if (node.date) {
+    if (!includeYear) {
+      formattedDate = getFormattedDate(node.date, 1)
+    } else {
+      formattedDate = getFormattedDate(node.date)
+    }
   }
 
-  const getTitle = (title, query) => {
-    if (query) {
-      const re = new RegExp(query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i')
-      const highlightStart = title.search(re)
+  const newPost = useMemo(() => isNewPost(node.date), [node.date])
 
-      if (highlightStart !== -1) {
-        const highlightEnd = highlightStart + query.length
+  const getTitle = (title, query) => <div>{highlightMatch(title, query)}</div>
 
-        return (
-          <h3>
-            {title.slice(0, highlightStart)}
-            <strong className="highlighted">
-              {title.slice(highlightStart, highlightEnd)}
-            </strong>
-            {title.slice(highlightEnd)}
-          </h3>
-        )
-      }
-      return <h3>{title}</h3>
-    }
-    return <h3>{title}</h3>
+  if (detailed) {
+    return (
+      <Link
+        to={prefix ? `/${prefix}${node.slug}` : node.slug}
+        key={node.id}
+        className="post detailed"
+      >
+        {node.thumbnail && (
+          <div className="post-thumbnail">
+            <img src={node.thumbnail} alt="" />
+          </div>
+        )}
+        <div className="post-info">
+          <div className="post-title">
+            {getTitle(node.title, query)}
+            {newPost && <div className="button x-small">✨ New</div>}
+          </div>
+          {node.date && <time>{formattedDate}</time>}
+          {node.description && (
+            <p className="post-description">{node.description}</p>
+          )}
+        </div>
+        {node.tags && (
+          <div className="post-tags">
+            {node.tags.map((tag) => (
+              <span className="tag" key={tag}>
+                {highlightMatch(tag, query)}
+              </span>
+            ))}
+          </div>
+        )}
+      </Link>
+    )
   }
 
   return (
     <Link
       to={prefix ? `/${prefix}${node.slug}` : node.slug}
       key={node.id}
-      className={isNew ? 'post new' : 'post'}
+      className="post"
     >
-      <span className="flex" style={{ alignItems: 'center' }}>
-        {node.thumbnail && (
-          <Img
-            fixed={node.thumbnail}
-            style={{ marginRight: '1rem', minWidth: '25px' }}
-          />
-        )}
-        {getTitle(node.title, query)}
-        <span className="new-badge">{isNew && 'New!'}</span>
-      </span>
       <div>
-        {formattedDate && !hideDate && (
-          <time>{yearOnly ? formattedYear : formattedDate}</time>
-        )}
+        {number && <span className="post-number">{number}.</span>}
+        {newPost && <div className="button x-small">✨ New</div>}{' '}
+        {getTitle(node.title, query)}
       </div>
+      <time>{formattedDate}</time>
     </Link>
   )
 }

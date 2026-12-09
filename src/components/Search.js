@@ -1,18 +1,17 @@
-import React, { useState, useRef } from 'react'
-import { useStaticQuery, graphql } from 'gatsby'
+import React, { useState } from 'react'
+import { useStaticQuery, graphql, navigate } from 'gatsby'
 import { useFlexSearch } from 'react-use-flexsearch'
-import * as queryString from 'query-string'
-import { useLocation, navigate } from '@reach/router'
+import queryString from 'query-string'
+import { useLocation } from '@reach/router'
 
-import searchIcon from '../assets/nav-search.png'
+import { Searchbar } from './Searchbar'
 import { Posts } from './Posts'
 
-export const Search = ({ data }) => {
+export const Search = ({ data, section, detailed }) => {
   const location = useLocation()
-  const searchRef = useRef(null)
   const { search } = queryString.parse(location.search)
   const [query, setQuery] = useState(search || '')
-  const { localSearchPages } = useStaticQuery(graphql`
+  const staticData = useStaticQuery(graphql`
     query {
       localSearchPages {
         index
@@ -20,6 +19,23 @@ export const Search = ({ data }) => {
       }
     }
   `)
+  const { localSearchPages } = staticData
+
+  const quickFilters = [
+    { tag: 'next', label: 'Next.js' },
+    { tag: 'laravel', label: 'Laravel' },
+    { tag: 'flutter', label: 'Flutter' },
+    { tag: 'python', label: 'Python' },
+    { tag: 'php', label: 'PHP' },
+    { tag: 'design', label: 'Design' },
+  ]
+
+  const handleQuickFilter = (tag) => {
+    const next = query === tag ? '' : tag
+
+    navigate(next ? `/${section}/?search=${next}` : `/${section}/`)
+    setQuery(next)
+  }
 
   const results = useFlexSearch(
     query,
@@ -29,38 +45,42 @@ export const Search = ({ data }) => {
 
   return (
     <>
-      <div className="search-bar">
-        <input
-          ref={searchRef}
-          id="search"
-          type="search"
-          className="search-input"
-          placeholder="Begin typing to search..."
-          value={query}
-          onChange={(e) => {
-            navigate(e.target.value ? `/blog/?search=${e.target.value}` : '')
-            setQuery(e.target.value)
-          }}
-        />
-        <img
-          className="search-icon"
-          src={searchIcon}
-          alt="Search"
-          onClick={() => searchRef.current.focus()}
-        />
+      <div className="quick-filters">
+        {quickFilters.map(({ tag, label }) => (
+          <button
+            key={tag}
+            type="button"
+            className={`quick-filter labeled ${query === tag ? 'active' : ''}`}
+            onClick={() => handleQuickFilter(tag)}
+          >
+            {label}
+          </button>
+        ))}
       </div>
+      <Searchbar
+        count={data.length}
+        query={query}
+        handleSearch={(event) => {
+          const updatedValue = event.target.value
+            ? `/${section}/?search=${event.target.value}`
+            : ''
 
+          navigate(updatedValue)
+          setQuery(event.target.value)
+        }}
+        style={{ marginBottom: '2.5rem' }}
+      />
       <section>
         {query ? (
           results.length > 0 ? (
-            <Posts data={results} showYears query={query} />
+            <Posts data={results} showYears query={query} detailed={detailed} />
           ) : (
             <p style={{ marginTop: '2rem' }}>
               Sorry, nothing matched that search.
             </p>
           )
         ) : (
-          <Posts data={data} showYears />
+          <Posts data={data} showYears detailed={detailed} />
         )}
       </section>
     </>

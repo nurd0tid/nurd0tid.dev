@@ -1,86 +1,85 @@
 ---
-title: Tania Rascia
+title: Resume
 slug: resume
 template: page
+description: Resume of Muhamad Nur, full-stack developer and director, Jakarta.
 ---
 
-### Web Developer
+### Full-stack developer and director
 
-Highly motivated and versatile web developer and technical writer who is passionate about writing clean, efficient code and maintaining modern standards and security.
+I design and build software for business operations, from the data model to the screen someone uses on a Tuesday.
 
-- [taniarascia.com](https://www.taniarascia.com)
-- [tania@taniarascia.com](mailto:tania[AT]taniarascia[DOT]com)
-- Chicago, IL
+- [nurd0tid.netlify.app](https://nurd0tid.netlify.app)
+- mnur29054 [at] gmail [dot] com
+- Jakarta
+- [GitHub](https://github.com/nurd0tid) · [LinkedIn](https://www.linkedin.com/in/nurd0tid112/)
 
-## Technical Skills
+## Skills
 
-- **Languages** - JavaScript (ES6+), PHP, HTML5, CSS3, Bash
-- **Concepts** - RESTful API Design/Integration, MVC Architecture, CI/CD, Agile, ADA Compliance
-- **Tools/Environment** - Node.js, Git, Webpack, Jenkins, Chrome DevTools, Jira, AWS, CLI, Sass
-- **Frameworks/Libraries** - React, jQuery, Semantic UI, Material, Bootstrap, Jest
-- **Data** - SQL (MySQL, PostgreSQL) GraphQL, JSON
-- **Testing** - Unit, integration, and end-to-end testing
+- **Languages** — TypeScript, JavaScript, PHP, Dart, Python, Go, SQL
+- **Web** — Next.js, React, Laravel, Livewire, Tailwind
+- **Mobile and desktop** — Flutter, Electron
+- **Data** — PostgreSQL, MySQL, Redis
+- **Practice** — REST APIs, multi-tenant products, release pipelines, API contracts
 
 ## Experience
 
-#### Front End Software Engineer
+#### Director
 
-**Dais Technology, Inc** - _2018 - Present | Chicago, IL_
+**Teknologi Transformasi Asia** — _August 2024 – present · Jakarta, remote_
 
-- Developed software for insurance companies in React with custom backend APIs
-- Created an internal user management system for organization admins
-- Worked with design team to create beautiful user interfaces and intuitive user experiences
+- Set product vision, requirements, and the order in which we build
+- Lead the architecture of a multi-tenant B2B product: marketplace, invoicing, omnichannel, and a website builder
+- Direct workforce tools: attendance, KPI, approvals, and operational reporting
+- Oversee virtual office booking and reservation systems
+- Turn an operational problem into a product someone can ship, then stay close to the code
 
-#### Technical Writer - JavaScript
+#### Full-stack developer
 
-**DigitalOcean** - _2017 - 2019 | Remote_
+**Officenow** — _September 2022 – present · Sudirman, Jakarta Selatan_
 
-- Wrote the Understanding the DOM tutorial series, covering how to manipulate and traverse the DOM
-- Wrote the How to Code in JavaScript tutorial series, covering fundamentals, syntax, and concepts
-- Shaped the curriculum of JavaScript content by collaborating with the in-house team
+- Design, build, and maintain the software behind day-to-day business operations
+- Built the multi-tenant B2B product across marketplace, invoicing, omnichannel, and site building
+- Built workforce management: attendance, KPI monitoring, approval flows, and reporting
+- Built virtual office booking and reservations
+- Designed the relational schema, the REST APIs, and the interfaces on top of them
+- Automated steps that used to be copied between spreadsheets
+- Kept older sites and WordPress work maintainable while the newer apps took over
 
-#### Web Developer
+#### Web developer
 
-**RateYourSeats.com** - _2018 | Chicago, IL_
+**Lembaga Sertifikasi Profesi Manajemen Risiko (LSPMR)** — _March 2021 – October 2021 · Jakarta_
 
-- Integrated Amazon SES and S3 for efficient object storage and secure email sending
-- Designed an API for the company to be able to access data across the platform
-- Integrated Git version control into the platform to track, manage, and simplify changes
+- Built a certification system for participants, exams, and professional certificates
+- Generated certificates from the same records, including print and email
+- Carried certification weeks of roughly 500 to 1,000 participants
+- Supported the office: machines, network, Zoom exams, and the materials around them
 
-#### Web Developer/Designer
+#### IT support intern
 
-**Lettuce Entertain You Enterprises, Inc.** - _2015 - 2017 | Chicago, IL_
+**Sekolah Tinggi Meteorologi Klimatologi dan Geofisika (STMKG)** — _2019_
 
-- Developed, designed, and maintained custom, responsive websites
-- Took ownership of Amazon Web Services infrastructure and Linux system administration
-- Established company conventions/standards and documented development processes
-- Designed and developed 15+ restaurant websites, such as Cafe Ba-Ba-Reeba!, Shaw’s Crab House, Krispy Kreme PNW, Tokio Pub, Beatrix, M Burger, and Stripburger
+- Maintained the network
+- Troubleshot outages and other internet problems
 
-## Open Source Projects
+## Open source
 
-- [Chip8.js](https://github.com/taniarascia/chip8) - Node.js emulator
-- [Laconia](https://github.com/taniarascia/laconia) - MVC web framework
-- [Primitive](https://github.com/taniarascia/primitive) - Sass boilerplate/CSS framework
-- [New Moon](https://github.com/taniarascia/new-moon) - Optimized dark theme
-
-## Speaking
-
-#### An Introduction to React
-
-**JavaScript Chicago** - _2019 | Chicago, IL_
-
-#### Developing a WordPress Theme From Scratch
-
-**WordCamp Chicago** - _2017 | Chicago, IL_
+- [VibeForge](https://github.com/nurd0tid/VibeForge) — editor, task board, and a visible agent
+- [GlobeWise](https://github.com/nurd0tid/globewise-monorepo) — risk index, Python, Go, Next.js
+- [Eleveta](https://github.com/nurd0tid/eleveta) — agency site template
+- [Trimora](https://github.com/nurd0tid/Trimora) — desktop video editor
+- [siakad-lara](https://github.com/nurd0tid/siakad-lara) — academic information system
+- [ongkirku-nodejs](https://github.com/nurd0tid/ongkirku-nodejs) — shipping cost and tracking
+- [Sistem Informasi Bengkel](https://github.com/nurd0tid/Sistem-Informasi-Bengkel) — workshop ledger
 
 ## Education
 
-#### B.A. in Professional Studies
+#### B.S. in Information Technology
 
-**Robert Morris University** - _2007 - 2010 | Chicago, IL_
+**Universitas Siber Asia (UNSIA)** — _October 2024 – present_
 
-# Accomplishments
+#### Software engineering
 
-- Getting Started With React article featured in official React documentation as React For Beginners. [Source](https://reactjs.org/docs/getting-started.html)
-- Interviewed in the Egghead.io Podcast in Switching Careers and Learning in Public with Joel Hooks. [Source](https://egghead.io/podcasts/switching-careers-and-learning-in-public-with-tania-rascia)
-- Wrote published articles for DigitalOcean, Envato Tuts+, SitePoint, LogRocket, Codrops, and Progress. [Source](https://www.taniarascia.com/publications)
+**SMK Media Informatika** — _2017 – 2020 · Pesanggrahan, Jakarta Selatan_
+
+JavaScript and web development.

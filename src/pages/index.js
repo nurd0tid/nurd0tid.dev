@@ -1,122 +1,192 @@
-import React, { useState, useEffect, useMemo } from 'react'
+import React, { useMemo } from 'react'
 import { Link, graphql } from 'gatsby'
 import Helmet from 'react-helmet'
 
 import { Layout } from '../components/Layout'
 import { Posts } from '../components/Posts'
+import { Post } from '../components/Post'
 import { SEO } from '../components/SEO'
-import { getSimplifiedPosts } from '../utils/helpers'
+import { Heading } from '../components/Heading'
+import { Hero } from '../components/Hero'
+import { PageLayout } from '../components/PageLayout'
+import { ProjectCards } from '../components/ProjectCards'
+import { projectsList } from '../data/projectsList'
+import { shelvesList } from '../data/shelvesList'
+import { seriesList } from '../data/seriesList'
+import { getSimplifiedPosts, slugify } from '../utils/helpers'
+import { useContentImages } from '../utils/hooks/useContentImages'
 import config from '../utils/config'
-import github from '../assets/nav-github.png'
-import resume from '../assets/resume.png'
-import looking from '../assets/self.png'
 
-export default function WebsiteIndex({ data }) {
-  const [followers, setFollowers] = useState(null)
-  const latest = data.latest.edges
-  const highlights = data.highlights.edges
-  const simplifiedLatest = useMemo(() => getSimplifiedPosts(latest), [latest])
-  const simplifiedHighlights = useMemo(
-    () =>
-      getSimplifiedPosts(highlights, { shortTitle: true, thumbnails: true }),
-    [highlights]
+export default function Index({ data }) {
+  const latestPosts = data.latestPosts.edges
+  const postCount = data.postCount.totalCount
+  const imagesByPath = useContentImages()
+  const recent = useMemo(
+    () => getSimplifiedPosts(latestPosts, { thumbnails: true }),
+    [latestPosts]
   )
 
-  useEffect(() => {
-    async function getGithubAPI() {
-      const response = await fetch('https://api.github.com/users/nurd0tid')
-      const data = await response.json()
-
-      return data
-    }
-
-    getGithubAPI().then((data) => {
-      setFollowers(data.followers)
-    })
-  }, [])
-
-
   return (
-     <Layout>
+    <>
       <Helmet title={config.siteTitle} />
       <SEO />
 
-      <article className="hero">
-        <header>
-          <div className="container">
-            <div className="flex-content">
-              <div>
-                <h1>Hey, I'm nurd0tid 👋</h1>
-                <p className="subtitle small">
-                  I'm a software engineer in Indonesia. I love building
-                  open-source <Link to="/projects">projects</Link> and{' '}
-                  <Link to="/blog">writing</Link> about what I learn. This
-                  website is my digital garden—a compendium of the things I've
-                  learned and created over the years.
-                </p>
-              </div>
-              <img src={looking} alt="Me" className="main-image" />
-            </div>
-            <p className="hero-buttons">
-              <Link to="/resume" className="hero-button">
-                <img src={resume} alt="Resume" />
-                Resume
-              </Link>
-              {followers && (
+      <PageLayout>
+        <Hero type="index">
+          <div className="hero-wrapper">
+            <div>
+              <h1>Hey, I'm Muhamad.</h1>
+              <p className="hero-description hero-tagline">
+                Full-stack developer and director.
+              </p>
+              <Heading title="A brief timeline" small />
+              <ul className="hero-eras">
+                <li>
+                  <span className="era-dates">2017–2020</span>
+                  <span>
+                    SMK Media Informatika. Software engineering, and a lot of
+                    JavaScript.
+                  </span>
+                </li>
+                <li>
+                  <span className="era-dates">2019</span>
+                  <span>
+                    IT support intern at STMKG. Kept the network up, and
+                    troubleshot it when the internet failed.
+                  </span>
+                </li>
+                <li>
+                  <span className="era-dates">2021</span>
+                  <span>
+                    Web developer at LSPMR. Certification systems, plus the IT
+                    around them.
+                  </span>
+                </li>
+                <li>
+                  <span className="era-dates">2022–now</span>
+                  <span>
+                    <Link to="/resume">Full-stack developer at Officenow</Link>.
+                    Operations software, attendance, and a B2B platform.
+                  </span>
+                </li>
+                <li>
+                  <span className="era-dates">2024–now</span>
+                  <span>
+                    Director at Teknologi Transformasi Asia. I set the technical
+                    direction and still write the software.
+                  </span>
+                </li>
+                <li>
+                  <span className="era-dates">2024–now</span>
+                  <span>
+                    Bachelor's in information technology at Universitas Siber
+                    Asia (UNSIA). This site has{' '}
+                    <Link to="/blog">{postCount} posts</Link>.
+                  </span>
+                </li>
+              </ul>
+              <p className="hero-description">
+                <Link to="/me">Also</Link>: Jakarta, open-source projects on{' '}
                 <a
                   href="https://github.com/nurd0tid"
                   target="_blank"
-                  className="hero-button"
                   rel="noreferrer"
                 >
-                  <img src={github} alt="GitHub" />
-                  <span className="bright">
-                    {Number(followers).toLocaleString()}
-                  </span>
-                  {' followers on GitHub'}
+                  GitHub
                 </a>
-              )}
-            </p>
+                , and notes on how the work actually ships.
+              </p>
+            </div>
+            <div className="hero-image-container">
+              <img
+                src="/me.jpg"
+                className="hero-image portrait"
+                alt="Muhamad Nur"
+              />
+              <aside className="hero-bubble">
+                On GitHub I'm{' '}
+                <a href="https://github.com/nurd0tid">nurd0tid</a>.
+              </aside>
+            </div>
           </div>
-        </header>
+        </Hero>
 
-        <div className="container">
-          <h2 className="main-header">
-            <span>Latest Articles</span> <Link to="/blog">View All</Link>
-          </h2>
-          <Posts data={simplifiedLatest} />
+        <section className="section-index">
+          <Heading title="Latest" slug="/blog" buttonText="All posts" />
+          <Posts data={recent} detailed />
+        </section>
 
-          <h2 className="main-header">
-            <span>Highlights</span> <Link to="/blog">View All</Link>
-          </h2>
-          <Posts data={simplifiedHighlights} yearOnly />
-
-          <h2 className="main-header">Newsletter</h2>
-          <div className="flex-content">
-            <p>
-              Subscribe to the newsletter to get my latest content by email. Not
-              on any set schedule. Unsubscribe anytime. <b><u>Comming Soon</u></b>
-            </p>
-            <p className="hero-buttons">
-              <a
-                href="/"
-                className="button"
+        <section className="section-index">
+          <Heading
+            title="Shelves"
+            slug="/shelves"
+            buttonText="All shelves"
+            description="Hand-picked paths through what I've written."
+          />
+          <div className="cards cards-half">
+            {shelvesList.map((shelf) => (
+              <Link
+                className="card card-highlight card-shelf"
+                to={`/shelves#${slugify(shelf.title)}`}
+                key={shelf.title}
               >
-                Subscribe
-              </a>
-            </p>
+                <div className="flex-space-between">
+                  <div className="card-title">{shelf.title}</div>
+                  <div className="chip">
+                    <span className="chip-highlight">{shelf.links.length}</span>
+                  </div>
+                </div>
+                <p>{shelf.description}</p>
+              </Link>
+            ))}
           </div>
-        </div>
-      </article>
-    </Layout>
+        </section>
+
+        <section className="section-index">
+          <Heading
+            title="Series"
+            description="Some of these notes belong together."
+          />
+          <div className="posts">
+            {seriesList.map((series) => (
+              <Post
+                key={series.slug}
+                detailed
+                node={{
+                  id: series.slug,
+                  slug: series.slug,
+                  title: series.title,
+                  thumbnail: imagesByPath[series.icon],
+                  description: series.description,
+                }}
+              />
+            ))}
+          </div>
+        </section>
+
+        <section>
+          <Heading
+            title="Projects"
+            slug="/projects"
+            buttonText="All projects"
+            description="Things I've worked on over the years."
+          />
+          <ProjectCards
+            projects={projectsList.filter((project) => project.highlight)}
+          />
+        </section>
+      </PageLayout>
+    </>
   )
 }
 
+Index.Layout = Layout
+
 export const pageQuery = graphql`
   query IndexQuery {
-    latest: allMarkdownRemark(
-      limit: 7
-      sort: { fields: [frontmatter___date], order: DESC }
+    latestPosts: allMarkdownRemark(
+      limit: 4
+      sort: { frontmatter: { date: DESC } }
       filter: { frontmatter: { template: { eq: "post" } } }
     ) {
       edges {
@@ -129,36 +199,19 @@ export const pageQuery = graphql`
             date(formatString: "MMMM DD, YYYY")
             title
             tags
-          }
-        }
-      }
-    }
-    highlights: allMarkdownRemark(
-      limit: 99
-      sort: { fields: [frontmatter___date], order: DESC }
-      filter: { frontmatter: { categories: { eq: "Highlight" } } }
-    ) {
-      edges {
-        node {
-          id
-          fields {
-            slug
-          }
-          frontmatter {
-            date(formatString: "MMMM DD, YYYY")
-            title
-            shortTitle
-            tags
+            categories
+            description
             thumbnail {
-              childImageSharp {
-                fixed(width: 25, height: 25) {
-                  ...GatsbyImageSharpFixed
-                }
-              }
+              publicURL
             }
           }
         }
       }
+    }
+    postCount: allMarkdownRemark(
+      filter: { frontmatter: { template: { eq: "post" } } }
+    ) {
+      totalCount
     }
   }
 `

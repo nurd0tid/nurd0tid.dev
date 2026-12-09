@@ -1,32 +1,32 @@
 import React from 'react'
+import { Link } from 'gatsby'
 import Helmet from 'react-helmet'
 
 import { Layout } from '../components/Layout'
+import { PageLayout } from '../components/PageLayout'
 import { SEO } from '../components/SEO'
+import { Hero } from '../components/Hero'
 import config from '../utils/config'
-import dino from '../assets/dino-404.gif'
 
-// markup
 export default function FourOhFour() {
   return (
-    <Layout>
-      <Helmet title={`404 |  ${config.siteTitle}`} />
-      <SEO />
+    <>
+      <Helmet title={`404 | ${config.siteTitle}`} />
+      <SEO customTitle="404" customDescription="Page not found." />
 
-      <article>
-        <header>
-          <div className="container">
-            <h1>404</h1>
-            <p className="description">Haaaaaaa, where am I.</p>
-          </div>
-        </header>
-
-        <section>
-          <div className="container">
-            <img src={dino} alt="404" className="not-found-image" />
-          </div>
-        </section>
-      </article>
-    </Layout>
+      <PageLayout>
+        <Hero title="404" description="Not found." />
+        <div className="page-article">
+          <p>
+            Whatever was here isn't here anymore (or never was). You can browse
+            everything I've written in the <Link to="/blog">blog archive</Link>,
+            find something by subject on the <Link to="/topics">topics</Link>{' '}
+            page, or start over at the <Link to="/">homepage</Link>.
+          </p>
+        </div>
+      </PageLayout>
+    </>
   )
 }
+
+FourOhFour.Layout = Layout
