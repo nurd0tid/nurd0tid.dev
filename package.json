@@ -5,6 +5,9 @@
   "description": "Personal site of Muhamad Nur.",
   "author": "Muhamad Nur",
   "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  },
   "scripts": {
     "develop": "gatsby develop",
     "start": "gatsby develop",
